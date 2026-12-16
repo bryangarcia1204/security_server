@@ -1,0 +1,155 @@
+{
+  "_comment": "Configuracion del Security Center. NO incluir secretos aqui: usa .env para JWT_SECRET, ADMIN_PASSWORD, DATABASE_URL.",
+
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "workers": 1,
+    "https": true,
+    "debug": false,
+    "ssl_cert": "cert.pem",
+    "ssl_key": "key.pem",
+    "proxy_headers": false
+  },
+
+  "security": {
+    "rate_limit_requests": 120,
+    "rate_limit_window": 60,
+    "max_payload_depth": 5,
+    "max_payload_keys": 30,
+    "max_array_size": 50,
+    "max_total_complexity": 100,
+    "max_body_size": 1048576,
+    "password_min_length": 12,
+    "password_require_upper": true,
+    "password_require_lower": true,
+    "password_require_digit": true,
+    "password_require_special": true,
+    "waf_log_dedup_window": 60,
+    "csrf_protection": true
+  },
+
+  "jwt": {
+    "algorithm": "HS256",
+    "access_token_expire_minutes": 30,
+    "refresh_token_expire_days": 7
+  },
+
+  "rate_limits": {
+    "endpoints": {
+      "/api/auth/login": [10, 60],
+      "/api/admin": [60, 60]
+    },
+    "default": [120, 60],
+    "per_user_multiplier": 2,
+    "websocket_messages_per_minute": 60
+  },
+
+  "database": {
+    "sqlite_path": "security.db",
+    "alerts_retention_days": 30,
+    "backup_enabled": true,
+    "backup_hour_utc": 3,
+    "backup_retention_count": 7
+  },
+
+  "network": {
+    "monitor": {
+      "mode": "explicit",
+      "interfaces": [],
+      "exclude_loopback": true,
+      "exclude_virtual": false,
+      "retry_on_fail_seconds": 30,
+      "max_retries": 5
+    },
+    "wifi_interface": "Wi-Fi",
+    "wifi_monitor_interface": "wlan0mon",
+    "packet_filter_mode": "drop",
+    "packet_filter_sample_rate": 1,
+    "deployment_mode": "auto",
+    "internal_subnet": "192.168.53.0/24",
+    "internal_gateway_ip": "192.168.53.123",
+    "external_iface": "",
+    "monitor_iface": "",
+    "isolate_clients": false
+  },
+
+  "lan_shield": {
+    "enabled": true,
+    "port_scan_threshold": 15,
+    "port_scan_window_seconds": 10,
+    "dns_query_threshold": 50,
+    "dns_query_window_seconds": 60,
+    "exfil_bytes_threshold_mb": 100,
+    "exfil_window_seconds": 300,
+    "auto_block_critical": true,
+    "block_duration_seconds": 300
+  },
+
+  "dhcp_protection": {
+    "enabled": true,
+    "trust_dhcp_leases": true,
+    "block_unknown_sources": true,
+    "sync_interval_seconds": 30,
+    "require_known_for_wan": true
+  },
+
+  "dhcp": {
+    "enabled": true,
+    "config_path": "app/dhcp/config/dhcp_server.json"
+  },
+
+  "gateway": {
+    "enforcer_enabled": true,
+    "enforcer_interval": 10
+  },
+
+  "wifi_deauth": {
+    "threshold": 10,
+    "window_seconds": 5,
+    "ban_duration_seconds": 300
+  },
+
+  "ransomware": {
+    "beacon_window_seconds": 300,
+    "beacon_min_intervals": 10,
+    "beacon_regularity_threshold": 0.15,
+    "smb_staging_threshold_mb": 50,
+    "alert_dedup_window": 60
+  },
+
+  "pro": {
+    "enabled": true,
+    "auto_quarantine": {
+      "enabled": true,
+      "threshold": 100,
+      "decay_per_minute": 5
+    },
+    "dns_sinkhole": {
+      "enabled": true,
+      "load_defaults": true
+    },
+    "traffic_shaper": {
+      "enabled": true
+    },
+    "network_control": {
+      "enabled": true,
+      "allow_tcp_rst": true,
+      "allow_icmp_unreachable": true
+    }
+  },
+
+  "logging": {
+    "console_level": "INFO",
+    "file_level": "DEBUG",
+    "log_dir": "logs",
+    "max_bytes": 10485760,
+    "backup_count": 10
+  },
+
+  "threat_intel": {
+    "enabled": false,
+    "abuseipdb_api_key": "",
+    "slack_webhook_url": ""
+  }
+}

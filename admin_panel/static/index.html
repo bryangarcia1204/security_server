@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Center — SOC</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">🛡️</div>
+                <div class="brand">
+                    <h2>Security Center</h2>
+                    <span class="version">v2.0 SOC</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-group">MONITOREO</div>
+                <a href="#" class="nav-link active" data-section="dashboard">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="#" class="nav-link" data-section="alerts">
+                    <span class="nav-icon">🚨</span> Alertas
+                    <span class="badge" id="alerts-badge">0</span>
+                </a>
+                <a href="#" class="nav-link" data-section="traffic">
+                    <span class="nav-icon">🌐</span> Tráfico
+                </a>
+
+                <div class="nav-group">PROTECCIÓN</div>
+                <a href="#" class="nav-link" data-section="firewall">
+                    <span class="nav-icon">🔒</span> Firewall
+                </a>
+                <a href="#" class="nav-link" data-section="whitelist">
+                    <span class="nav-icon">✅</span> Whitelist
+                </a>
+                <a href="#" class="nav-link" data-section="wifi">
+                    <span class="nav-icon">📡</span> WiFi
+                </a>
+                <a href="#" class="nav-link" data-section="ransomware">
+                    <span class="nav-icon">🦠</span> Ransomware
+                </a>
+
+                <div class="nav-group">ADMINISTRACIÓN</div>
+                <a href="#" class="nav-link" data-section="users">
+                    <span class="nav-icon">👥</span> Usuarios
+                </a>
+                <a href="#" class="nav-link" data-section="audit">
+                    <span class="nav-icon">📋</span> Audit Log
+                </a>
+                <a href="#" class="nav-link" data-section="config">
+                    <span class="nav-icon">⚙️</span> Configuración
+                </a>
+                <a href="#" class="nav-link" data-section="system">
+                    <span class="nav-icon">💻</span> Sistema
+                </a>
+                <div class="nav-group">CONTROL PRO</div>
+                <a href="#" class="nav-link" data-section="pro-dashboard">
+                    <span class="nav-icon">🎛️</span> Control Total
+                </a>
+                <a href="#" class="nav-link" data-section="pro-devices">
+                    <span class="nav-icon">📱</span> Dispositivos
+                </a>
+                <a href="#" class="nav-link" data-section="pro-flows">
+                    <span class="nav-icon">🔗</span> Conexiones
+                </a>
+                <a href="#" class="nav-link" data-section="pro-dns">
+                    <span class="nav-icon">🚫</span> Bloqueo DNS
+                </a>
+                <a href="#" class="nav-link" data-section="pro-policies">
+                    <span class="nav-icon">📜</span> Políticas
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="connection-status" id="connection-status">
+                    <span class="status-dot offline"></span>
+                    <span class="status-text">Desconectado</span>
+                </div>
+                <button class="btn-logout" id="logout-btn">
+                    <span>🚪</span> Cerrar Sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- ═══ MAIN ═══ -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="btn-icon mobile-only" id="menu-toggle">☰</button>
+                    <div>
+                        <h1 id="section-title">Dashboard</h1>
+                        <span class="last-update" id="last-update">—</span>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="status-pill" id="native-status" title="Módulo nativo C++">
+                        <span class="dot"></span> Nativo
+                    </div>
+                    <div class="status-pill" id="monitor-status" title="Monitor de red">
+                        <span class="dot"></span> Monitor
+                    </div>
+                    <div class="status-pill" id="filter-status" title="Packet filter">
+                        <span class="dot"></span> Filtro
+                    </div>
+                    <button class="btn-icon" id="theme-toggle" title="Cambiar tema (Ctrl+T)">🌙</button>
+                    <button class="btn-icon" id="refresh-btn" title="Refrescar (Ctrl+R)">🔄</button>
+                    <div class="user-menu">
+                        <span class="user-avatar" id="user-avatar">A</span>
+                        <span class="user-name" id="user-name">admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ═══ DASHBOARD ═══ -->
+            <section id="section-dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🚨</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-alerts">0</span>
+                            <span class="stat-label">Alertas Totales</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-critical">
+                        <div class="stat-icon">🔴</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-critical">0</span>
+                            <span class="stat-label">Críticas</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚫</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-blocked">0</span>
+                            <span class="stat-label">IPs Bloqueadas</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-packets">0</span>
+                            <span class="stat-label">Paquetes</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-uptime">0h 0m</span>
+                            <span class="stat-label">Uptime</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-users">0</span>
+                            <span class="stat-label">Usuarios</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card card-chart">
+                        <div class="card-header">
+                            <h3>Alertas últimas 24h</h3>
+                            <div class="chart-legend">
+                                <span><span class="legend-dot critical"></span>Críticas</span>
+                                <span><span class="legend-dot high"></span>Altas</span>
+                                <span><span class="legend-dot medium"></span>Medias</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <svg id="chart-hourly" class="chart-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+                        </div>
+                    </div>
+
+                    <div class="card card-chart">
+                        <div class="card-header">
+                            <h3>Distribución por severidad</h3>
+                        </div>
+                        <div class="card-body chart-donut-container">
+                            <svg id="chart-donut" class="chart-donut" viewBox="0 0 200 200"></svg>
+                            <div id="donut-legend" class="donut-legend"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Top 10 IPs sospechosas</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="top-ips" class="top-ips-list">
+                                <p class="empty-state">Sin datos</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Alertas Recientes</h3>
+                            <a href="#" class="btn-link" data-nav="alerts">Ver todas →</a>
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-alerts" class="recent-alerts">
+                                <p class="empty-state">Sin alertas recientes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Estado de Módulos</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="modules-grid" id="modules-grid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ ALERTAS ═══ -->
+            <section id="section-alerts" class="section">
+                <div class="toolbar">
+                    <input type="text" id="alert-search" class="input"
+                        placeholder="Buscar IP, tipo, descripción...">
+                    <select id="alert-filter-severity" class="select">
+                        <option value="">Todas las severidades</option>
+                        <option value="critical">🔴 Críticas</option>
+                        <option value="high">🟠 Altas</option>
+                        <option value="medium">🟡 Medias</option>
+                        <option value="low">🟢 Bajas</option>
+                        <option value="info">🔵 Info</option>
+                    </select>
+                    <select id="alert-filter-type" class="select">
+                        <option value="">Todos los tipos</option>
+                    </select>
+                    <button class="btn-secondary" id="alerts-refresh">🔄 Refrescar</button>
+                    <button class="btn-secondary" id="alerts-export">⬇️ CSV</button>
+                    <button class="btn-danger-outline" id="alerts-clear">🗑️ Limpiar</button>
+                </div>
+
+                <!-- Panel de estadísticas rápidas -->
+                <div class="alerts-stats" id="alerts-stats">
+                    <div class="alert-stat-card" data-severity="critical">
+                        <span class="alert-stat-count" id="stat-alerts-critical">0</span>
+                        <span class="alert-stat-label">Críticas</span>
+                    </div>
+                    <div class="alert-stat-card" data-severity="high">
+                        <span class="alert-stat-count" id="stat-alerts-high">0</span>
+                        <span class="alert-stat-label">Altas</span>
+                    </div>
+                    <div class="alert-stat-card" data-severity="medium">
+                        <span class="alert-stat-count" id="stat-alerts-medium">0</span>
+                        <span class="alert-stat-label">Medias</span>
+                    </div>
+                    <div class="alert-stat-card" data-severity="low">
+                        <span class="alert-stat-count" id="stat-alerts-low">0</span>
+                        <span class="alert-stat-label">Bajas</span>
+                    </div>
+                    <div class="alert-stat-card" data-severity="info">
+                        <span class="alert-stat-count" id="stat-alerts-info">0</span>
+                        <span class="alert-stat-label">Info</span>
+                    </div>
+                    <div class="alert-stat-card total">
+                        <span class="alert-stat-count" id="stat-alerts-total">0</span>
+                        <span class="alert-stat-label">Total</span>
+                    </div>
+                </div>
+
+                <div class="bulk-actions" id="bulk-actions" hidden>
+                    <span><strong id="bulk-count">0</strong> seleccionadas</span>
+                    <button class="btn-secondary btn-sm" id="bulk-block">🚫 Bloquear IPs</button>
+                    <button class="btn-danger btn-sm" id="bulk-delete">🗑️ Eliminar</button>
+                    <button class="btn-secondary btn-sm" id="bulk-cancel">Cancelar</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table" id="alerts-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 36px;">
+                                    <input type="checkbox" id="select-all" title="Seleccionar todo">
+                                </th>
+                                <th data-sort="timestamp" style="width: 140px;">Hora</th>
+                                <th data-sort="severity" style="width: 110px;">Severidad</th>
+                                <th data-sort="type" style="width: 130px;">Tipo</th>
+                                <th data-sort="source_ip" style="width: 160px;">IP Origen</th>
+                                <th>Descripción</th>
+                                <th style="width: 180px;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alerts-tbody"></tbody>
+                    </table>
+                    <div class="table-footer">
+                        <span id="alerts-count">0 alertas</span>
+                        <div class="pagination" id="alerts-pagination"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ TRAFICO ═══ -->
+            <section id="section-traffic" class="section">
+                <div class="toolbar">
+                    <input type="text" id="traffic-search" class="input" placeholder="Filtrar por IP...">
+                    <button class="btn-secondary" id="traffic-refresh">🔄 Refrescar</button>
+                    <button class="btn-secondary" id="traffic-export">⬇️ Exportar CSV</button>
+                    <span class="toolbar-spacer"></span>
+                    <span class="info-text" id="traffic-total">0 IPs</span>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th data-sort="ip">IP</th>
+                                <th data-sort="bytes_in">Entrada</th>
+                                <th data-sort="bytes_out">Salida</th>
+                                <th data-sort="packets">Paquetes</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="traffic-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ═══ FIREWALL ═══ -->
+            <section id="section-firewall" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Bloquear IP</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="block-form" class="inline-form">
+                            <input type="text" id="block-ip" class="input"
+                                   placeholder="192.168.1.100" required>
+                            <input type="text" id="block-reason" class="input"
+                                   placeholder="Motivo (opcional)" maxlength="200">
+                            <select id="block-duration" class="select">
+                                <option value="">Permanente</option>
+                                <option value="3600">1 hora</option>
+                                <option value="86400">1 día</option>
+                                <option value="604800">7 días</option>
+                                <option value="2592000">30 días</option>
+                            </select>
+                            <button type="submit" class="btn-danger">🚫 Bloquear</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>IPs Bloqueadas <span class="count-badge" id="blocked-count">0</span></h3>
+                    </div>
+                    <div class="card-body no-padding">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>IP</th>
+                                        <th>Motivo</th>
+                                        <th>Bloqueada por</th>
+                                        <th>Fecha</th>
+                                        <th>Expira</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="blocked-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ WHITELIST ═══ -->
+            <section id="section-whitelist" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Añadir IP a Whitelist</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="whitelist-form" class="inline-form">
+                            <input type="text" id="whitelist-ip" class="input"
+                                   placeholder="192.168.1.10" required>
+                            <input type="text" id="whitelist-reason" class="input"
+                                   placeholder="Motivo (ej: servidor interno)" maxlength="200">
+                            <button type="submit" class="btn-success">✅ Añadir</button>
+                        </form>
+                        <p class="hint">Las IPs en whitelist nunca son bloqueadas automáticamente.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>IPs en Whitelist <span class="count-badge" id="whitelist-count">0</span></h3>
+                    </div>
+                    <div class="card-body no-padding">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>IP</th>
+                                        <th>Motivo</th>
+                                        <th>Añadida por</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="whitelist-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ WIFI ═══ -->
+            <section id="section-wifi" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Estado del Monitor WiFi</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Estado</span>
+                                <span class="info-value" id="wifi-status">—</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Interfaz</span>
+                                <span class="info-value" id="wifi-interface">—</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Umbral Deauth</span>
+                                <span class="info-value" id="wifi-deauth-threshold">—</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Ataques Detectados</span>
+                                <span class="info-value" id="wifi-attacks">0</span>
+                            </div>
+                        </div>
+                        <p class="hint">
+                            El detector de deauth requiere interfaz WiFi en modo monitor.
+                            En Windows, Npcap no soporta modo monitor (limitación de plataforma).
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ RANSOMWARE ═══ -->
+            <section id="section-ransomware" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Detección de Ransomware</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Estado</span>
+                                <span class="info-value text-success">✅ Activo</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Beaconing C2</span>
+                                <span class="info-value" id="ransom-beacon">0</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Staging SMB</span>
+                                <span class="info-value" id="ransom-smb">0</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Umbral SMB</span>
+                                <span class="info-value" id="ransomware-smb-threshold">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ PRO: DASHBOARD ═══ -->
+            <section id="section-pro-dashboard" class="section">
+                <div class="toolbar">
+                    <button class="btn-secondary" id="pro-dashboard-refresh">🔄 Refrescar</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🔗</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="pro-stat-flows">0</span>
+                            <span class="stat-label">Conexiones Activas</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📱</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="pro-stat-devices">0</span>
+                            <span class="stat-label">Dispositivos</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-critical">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="pro-stat-quarantine">0</span>
+                            <span class="stat-label">En Cuarentena</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚫</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="pro-stat-domains">0</span>
+                            <span class="stat-label">Dominios Bloqueados</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header"><h3>Estado del Control</h3></div>
+                        <div class="card-body">
+                            <div class="info-grid" id="pro-control-state"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Aplicaciones Detectadas</h3></div>
+                        <div class="card-body">
+                            <div id="pro-apps-chart" class="threats-list">
+                                <p class="empty-state">Sin datos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Fabricantes de Dispositivos</h3></div>
+                    <div class="card-body">
+                        <div id="pro-vendors-chart" class="threats-list">
+                            <p class="empty-state">Sin datos</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ PRO: DEVICES ═══ -->
+            <section id="section-pro-devices" class="section">
+                <div class="toolbar">
+                    <input type="text" id="pro-device-search" class="input"
+                        placeholder="Buscar MAC, IP, hostname, vendor...">
+                    <button class="btn-secondary" id="pro-devices-refresh">🔄 Refrescar</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>MAC</th>
+                                <th>IP</th>
+                                <th>Hostname</th>
+                                <th>Fabricante</th>
+                                <th>SO</th>
+                                <th>Estado</th>
+                                <th>Tráfico</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pro-devices-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ═══ PRO: FLOWS ═══ -->
+            <section id="section-pro-flows" class="section">
+                <div class="toolbar">
+                    <input type="text" id="pro-flow-search" class="input"
+                        placeholder="Buscar IP, dominio, app...">
+                    <label class="switch-label">
+                        <input type="checkbox" id="pro-flow-active-only">
+                        Solo activas
+                    </label>
+                    <button class="btn-secondary" id="pro-flows-refresh">🔄 Refrescar</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Origen</th>
+                                <th>Destino</th>
+                                <th>App</th>
+                                <th>Dominio / SNI</th>
+                                <th>Bytes</th>
+                                <th>Duración</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pro-flows-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ═══ PRO: DNS SINKHOLE ═══ -->
+            <section id="section-pro-dns" class="section">
+                <div class="card">
+                    <div class="card-header"><h3>Bloquear Dominio</h3></div>
+                    <div class="card-body">
+                        <form id="pro-dns-block-form" class="inline-form">
+                            <input type="text" id="pro-dns-pattern" class="input"
+                                placeholder="*.example.com" required>
+                            <select id="pro-dns-category" class="select">
+                                <option value="custom">Personalizado</option>
+                                <option value="ads">Publicidad</option>
+                                <option value="tracking">Tracking</option>
+                                <option value="malware">Malware</option>
+                                <option value="social">Redes sociales</option>
+                            </select>
+                            <input type="text" id="pro-dns-reason" class="input"
+                                placeholder="Motivo (opcional)" maxlength="200">
+                            <button type="submit" class="btn-danger">🚫 Bloquear</button>
+                        </form>
+                        <p class="hint">
+                            Usa <code>*.example.com</code> para bloquear un dominio y sus subdominios.
+                            El bloqueo se aplica tanto a DNS como a SNI (HTTPS), incluso sin descifrar TLS.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Dominios Bloqueados</h3></div>
+                    <div class="card-body no-padding">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patrón</th>
+                                        <th>Categoría</th>
+                                        <th>Hits</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pro-dns-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ PRO: POLICIES ═══ -->
+            <section id="section-pro-policies" class="section">
+                <div class="toolbar">
+                    <button class="btn-secondary" id="pro-policies-refresh">🔄 Refrescar</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Prioridad</th>
+                                <th>Targets</th>
+                                <th>Bloquea</th>
+                                <th>Horario</th>
+                                <th>Estado / Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pro-policies-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="margin-top: 16px;">
+                    <div class="card-header"><h3>Crear Política</h3></div>
+                    <div class="card-body">
+                        <p class="hint">
+                            Para crear políticas avanzadas (por horario, bloqueo de apps específicas,
+                            límite de ancho de banda por política), usa la API directamente:
+                            <code>POST /api/pro/policies</code>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ PRO: AUTO-QUARANTINE ═══ -->
+            <section id="section-pro-auto-quarantine" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Threat Scores de Dispositivos</h3>
+                        <p class="hint" style="margin: 0;">
+                            Cuando un dispositivo acumula 100+ puntos, se aísla automáticamente.
+                        </p>
+                    </div>
+                    <div class="card-body no-padding">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>MAC</th>
+                                        <th>Score</th>
+                                        <th>Alertas</th>
+                                        <th>Última actualización</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pro-scores-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ USUARIOS ═══ -->
+            <section id="section-users" class="section">
+                <div class="toolbar">
+                    <button class="btn-primary" id="user-new">➕ Nuevo Usuario</button>
+                    <button class="btn-secondary" id="users-refresh">🔄 Refrescar</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body no-padding">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Rol</th>
+                                        <th>Estado</th>
+                                        <th>Último Login</th>
+                                        <th>Logins</th>
+                                        <th>Creado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ AUDIT LOG ═══ -->
+            <section id="section-audit" class="section">
+                <div class="toolbar">
+                    <input type="text" id="audit-search" class="input" placeholder="Buscar usuario, acción, IP...">
+                    <button class="btn-secondary" id="audit-refresh">🔄 Refrescar</button>
+                    <button class="btn-secondary" id="audit-export">⬇️ Exportar CSV</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body no-padding">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Usuario</th>
+                                        <th>Acción</th>
+                                        <th>Objetivo</th>
+                                        <th>IP</th>
+                                        <th>Detalles</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ CONFIGURACIÓN ═══ -->
+            <section id="section-config" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Configuración Runtime</h3>
+                        <p class="hint">Los cambios se guardan en DB y sobreviven reinicio. Algunos requieren reinicio del servidor.</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <label>Rate limit (req/min):</label>
+                            <input type="number" id="cfg-rate-limit" class="input"
+                                value="120" min="10" max="100000">
+                        </div>
+                        <div class="form-row">
+                            <label>Modo WAF:</label>
+                            <select id="cfg-waf-mode" class="select">
+                                <option value="strict">Estricto</option>
+                                <option value="balanced" selected>Balanceado</option>
+                                <option value="monitor">Solo Monitoreo</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Modo Packet Filter:</label>
+                            <select id="cfg-filter-mode" class="select">
+                                <option value="log">Log (solo registrar)</option>
+                                <option value="drop">Drop (bloquear)</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>
+                                <input type="checkbox" id="cfg-deauth" checked>
+                                Detección de Deauth WiFi
+                            </label>
+                        </div>
+                        <div class="form-row">
+                            <label>
+                                <input type="checkbox" id="cfg-ransomware" checked>
+                                Detección de Ransomware
+                            </label>
+                        </div>
+                        <div class="form-row">
+                            <label>
+                                <input type="checkbox" id="cfg-block-c2" checked>
+                                Bloqueo automático de C2
+                            </label>
+                        </div>
+
+                        <div class="info-grid" id="cfg-info" style="margin-top: 16px;"></div>
+
+                        <div style="display: flex; gap: 10px; margin-top: 16px;">
+                            <button class="btn-primary" id="cfg-save">💾 Guardar Configuración</button>
+                            <button class="btn-secondary" id="cfg-reload">🔄 Recargar settings.json</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ SISTEMA ═══ -->
+            <section id="section-system" class="section">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Información del Sistema</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-grid" id="system-info">
+                                <div class="info-item">
+                                    <span class="info-label">Cargando...</span>
+                                    <span class="info-value">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Estadísticas</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-grid" id="system-stats">
+                                <div class="info-item">
+                                    <span class="info-label">Cargando...</span>
+                                    <span class="info-value">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Logs en Vivo</h3>
+                        <div class="card-header-actions">
+                            <select id="log-lines" class="select select-sm">
+                                <option value="50">50 líneas</option>
+                                <option value="100" selected>100 líneas</option>
+                                <option value="200">200 líneas</option>
+                                <option value="500">500 líneas</option>
+                            </select>
+                            <label class="switch-label">
+                                <input type="checkbox" id="log-auto-refresh">
+                                Auto-refresh
+                            </label>
+                            <button class="btn-secondary btn-sm" id="logs-refresh">🔄</button>
+                        </div>
+                    </div>
+                    <div class="card-body no-padding">
+                        <pre id="logs-output" class="logs-output">Cargando logs...</pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Monitoreo de Interfaces</h3>
+                        <div class="card-header-actions">
+                            <button class="btn-secondary btn-sm" id="interfaces-refresh">
+                                🔄 Refrescar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid" id="monitor-mode-info">
+                            <div class="info-item">
+                                <span class="info-label">Modo</span>
+                                <span class="info-value" id="iface-mode">—</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Monitoreando</span>
+                                <span class="info-value" id="iface-monitoring">—</span>
+                            </div>
+                        </div>
+
+                        <h4 style="margin: 20px 0 12px; font-size: 13px; color: var(--text-secondary);">
+                            Interfaces Disponibles
+                        </h4>
+
+                        <div id="iface-list" style="display: flex; flex-direction: column; gap: 8px;">
+                            <p class="empty-state">Cargando...</p>
+                        </div>
+
+                        <p class="hint" style="margin-top: 16px;">
+                            Para cambiar el modo de selección edita
+                            <code>config/settings.json</code> →
+                            <code>network.monitor.mode</code>
+                            (<code>auto</code> = todas las UP, <code>explicit</code> = solo
+                            las de la lista) y reinicia el servidor.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modales -->
+    <div id="modal-container" class="modal-container" hidden>
+        <div class="modal-backdrop"></div>
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal</h3>
+                <button class="btn-icon" id="modal-close">✕</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Command Palette -->
+    <div id="palette" class="palette" hidden>
+        <div class="palette-backdrop"></div>
+        <div class="palette-box">
+            <input type="text" id="palette-input" placeholder="Buscar acciones, secciones...">
+            <div class="palette-results" id="palette-results"></div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/static/app.js"></script>
+    <script src="/static/pro.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.Auth.isAuthenticated()) {
+                window.location.href = '/login';
+                return;
+            }
+            window.AdminPanel.init();
+        });
+    </script>
+</body>
+</html>

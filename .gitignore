@@ -1,0 +1,10 @@
+.env
+__pycache__/
+build/
+backups/
+*.json
+*.log
+*.pyc
+*.pem
+*.db
+.vscode/

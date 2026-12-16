@@ -1,0 +1,28 @@
+# Core
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+python-multipart>=0.0.12
+python-dotenv>=1.0.0
+
+# Auth
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+bcrypt>=4.2.0
+
+# Rate limiting / Cache
+redis>=5.2.0
+hiredis>=3.0.0
+
+# Red (Linux)
+NetfilterQueue>=1.1.0 ; sys_platform == "linux"
+scapy>=2.6.0
+
+# Red (Windows)
+pydivert>=3.0.0 ; sys_platform == "win32"
+
+# Utilidades
+httpx>=0.28.0
+
+# Tests
+pytest>=8.0.0

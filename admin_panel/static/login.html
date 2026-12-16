@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Security Center</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="shield-icon">🛡️</div>
+                <h1>Security Center</h1>
+                <p>Panel de Administración</p>
+            </div>
+            <form id="login-form" autocomplete="off">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username"
+                           required minlength="3" maxlength="64"
+                           autocomplete="username" autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password"
+                           required minlength="8" maxlength="128"
+                           autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-primary" id="login-btn">
+                    Iniciar Sesión
+                </button>
+                <div id="login-error" class="error-message" hidden></div>
+                <div id="login-lockout" class="lockout-message" hidden></div>
+            </form>
+            <div class="login-footer">
+                <small>Protegido por WAF + Rate Limiting + JWT</small>
+            </div>
+        </div>
+    </div>
+    <script src="/static/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.Auth && window.Auth.isAuthenticated()) {
+                window.location.href = '/admin';
+            }
+            window.Auth.initLoginPage();
+        });
+    </script>
+</body>
+</html>

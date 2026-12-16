@@ -1,0 +1,11 @@
+{
+  "subnet": "192.168.53.0/24",
+  "start_ip": "192.168.53.2",
+  "end_ip": "192.168.53.200",
+  "gateway": "192.168.53.123",
+  "server_id": "192.168.53.123",
+  "dns_servers": ["192.168.53.123", "1.1.1.1"],
+  "domain": "ciberlab.security.lo",
+  "lease_time": 86400,
+  "enable_nat": true
+}
